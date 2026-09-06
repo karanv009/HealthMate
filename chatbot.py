@@ -1,3 +1,5 @@
+import os
+import streamlit as st
 from dotenv import load_dotenv
 
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -5,15 +7,16 @@ from langchain_core.messages import SystemMessage
 from langgraph.graph import StateGraph, MessagesState, START, END
 
 
-# Load environment variables
+# Load .env when running locally
 load_dotenv()
 
+# Get API key from local .env or Streamlit Cloud secrets
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 
-# Initialize Gemini
-llm = ChatGoogleGenerativeAI(
-    model="gemini-3.6-flash",
-    temperature=0.3
-)
+if not GOOGLE_API_KEY:
+    GOOGLE_API_KEY = st.secrets["GOOGLE_API_KEY"]
+
+os.environ["GOOGLE_API_KEY"] = GOOGLE_API_KEY
 
 
 # Health Assistant Node
