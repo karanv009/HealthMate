@@ -37,8 +37,7 @@ os.environ["GOOGLE_API_KEY"] = GOOGLE_API_KEY
 # ==========================================
 
 llm = ChatGoogleGenerativeAI(
-    model="gemini-3.6-flash",
-    temperature=0.3,
+    model="gemini-3.5-flash-lite",
     google_api_key=GOOGLE_API_KEY
 )
 
