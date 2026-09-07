@@ -7,19 +7,46 @@ from langchain_core.messages import SystemMessage
 from langgraph.graph import StateGraph, MessagesState, START, END
 
 
+# ==========================================
+# API KEY SETUP
+# ==========================================
+
 # Load .env when running locally
 load_dotenv()
 
-# Get API key from local .env or Streamlit Cloud secrets
+# First try local .env
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 
+# If not found, use Streamlit Cloud Secrets
 if not GOOGLE_API_KEY:
-    GOOGLE_API_KEY = st.secrets["GOOGLE_API_KEY"]
+    try:
+        GOOGLE_API_KEY = st.secrets["GOOGLE_API_KEY"]
+    except Exception:
+        raise RuntimeError(
+            "GOOGLE_API_KEY is not configured. "
+            "Add it to your .env file locally or "
+            "Streamlit Cloud Secrets when deployed."
+        )
 
+# Make the key available to the Google GenAI integration
 os.environ["GOOGLE_API_KEY"] = GOOGLE_API_KEY
 
 
-# Health Assistant Node
+# ==========================================
+# GEMINI MODEL
+# ==========================================
+
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3.6-flash",
+    temperature=0.3,
+    google_api_key=GOOGLE_API_KEY
+)
+
+
+# ==========================================
+# HEALTH ASSISTANT NODE
+# ==========================================
+
 def health_assistant(state: MessagesState):
 
     system_message = SystemMessage(
@@ -202,28 +229,34 @@ graph = graph_builder.compile()
 
 
 # ==========================================
-# FUNCTION TO CALL THE CHATBOT
+# NORMAL CHATBOT FUNCTION
 # ==========================================
 
 def ask_health_assistant(messages):
 
-    result = graph.invoke({
-        "messages": messages
-    })
+    result = graph.invoke(
+        {
+            "messages": messages
+        }
+    )
 
     content = result["messages"][-1].content
 
-    # If Gemini returns normal text
+    # Gemini returned normal text
     if isinstance(content, str):
         return content
 
-    # If Gemini returns structured content blocks
-    return "\n".join(
-        block["text"]
-        for block in content
-        if isinstance(block, dict)
-        and block.get("type") == "text"
-    )
+    # Gemini returned structured content blocks
+    if isinstance(content, list):
+        return "\n".join(
+            block.get("text", "")
+            for block in content
+            if isinstance(block, dict)
+            and block.get("type") == "text"
+        )
+
+    return str(content)
+
 
 # ==========================================
 # STREAMING CHATBOT FUNCTION
@@ -231,32 +264,55 @@ def ask_health_assistant(messages):
 
 def stream_health_assistant(messages):
 
-    for chunk, metadata in graph.stream(
-        {
-            "messages": messages
-        },
-        stream_mode="messages"
-    ):
+    try:
 
-        content = chunk.content
+        for chunk, _ in graph.stream(
+            {
+                "messages": messages
+            },
+            stream_mode="messages"
+        ):
 
-        # Normal text response
-        if isinstance(content, str):
+            content = chunk.content
 
-            if content:
-                yield content
+            # Normal text response
+            if isinstance(content, str):
 
-        # Structured content response
-        elif isinstance(content, list):
+                if content:
+                    yield content
 
-            for block in content:
+            # Structured content response
+            elif isinstance(content, list):
 
-                if (
-                    isinstance(block, dict)
-                    and block.get("type") == "text"
-                ):
+                for block in content:
 
-                    text = block.get("text", "")
+                    if (
+                        isinstance(block, dict)
+                        and block.get("type") == "text"
+                    ):
 
-                    if text:
-                        yield text
+                        text = block.get("text", "")
+
+                        if text:
+                            yield text
+
+    except Exception as e:
+
+        error_message = str(e)
+
+        # Temporary Google/Gemini server problem
+        if "503" in error_message or "UNAVAILABLE" in error_message:
+
+            yield (
+                "⚠️ **HealthMate is temporarily busy.**\n\n"
+                "The AI service is experiencing high demand. "
+                "Please try again in a few seconds."
+            )
+
+        else:
+
+            yield (
+                "⚠️ **Something went wrong while generating "
+                "the response.**\n\n"
+                "Please try again."
+            )
