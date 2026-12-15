@@ -1,5 +1,24 @@
 import streamlit as st
-from chatbot import stream_health_assistant
+from chatbot import stream_health_assistant, llm
+from rag import (
+    index_pdf,
+    retrieve_documents,
+    build_medical_context,
+    get_source_references,
+    list_indexed_documents,
+)
+from memory import (
+    init_memory_db,
+    get_memories,
+    format_memories_for_prompt,
+    extract_and_save_memories,
+    delete_user_memories,
+)
+
+
+# Fixed ID is ONLY for a single-user local assignment demo.
+# Use an authenticated user ID before supporting multiple users.
+DEMO_USER_ID = "healthmate-demo-user"
 
 
 # ==========================================
@@ -257,6 +276,95 @@ if "messages" not in st.session_state:
 
 
 # ==========================================
+# ASSIGNMENT 2: PDF RAG + PERSISTENT MEMORY
+# ==========================================
+
+init_memory_db()
+
+with st.sidebar:
+
+    st.header("📚 Medical Knowledge Base")
+    st.caption("Upload a text-based medical PDF to make it searchable.")
+
+    uploaded_pdf = st.file_uploader(
+        "Choose a medical PDF",
+        type=["pdf"],
+        key="medical_pdf_upload",
+    )
+
+    if st.button(
+        "Process PDF",
+        key="process_medical_pdf",
+        disabled=uploaded_pdf is None,
+        use_container_width=True,
+    ):
+        try:
+            with st.spinner("Extracting, chunking and indexing the PDF..."):
+                result = index_pdf(uploaded_pdf.getvalue(), uploaded_pdf.name)
+
+            if result["status"] == "already_indexed":
+                st.info(
+                    f"{result['filename']} is already indexed "
+                    f"({result['chunks']} chunks)."
+                )
+            else:
+                st.success(
+                    f"Indexed {result['filename']} into "
+                    f"{result['chunks']} searchable chunks."
+                )
+        except Exception as error:
+            st.error(f"Could not process this PDF: {error}")
+
+    st.divider()
+    st.subheader("Indexed PDFs")
+    try:
+        indexed_documents = list_indexed_documents()
+        if indexed_documents:
+            for item in indexed_documents:
+                st.caption(f"📄 {item['filename']}")
+        else:
+            st.caption("No PDFs indexed yet.")
+    except Exception:
+        st.caption("The document index will appear here after setup.")
+
+    st.divider()
+    st.header("🧠 Persistent Memory")
+    memory_enabled = st.checkbox(
+        "Allow HealthMate to remember my non-clinical preferences",
+        value=False,
+        key="memory_opt_in",
+        help=(
+            "When enabled, HealthMate may save preferences such as diet "
+            "choices, exercise interests and response style. It will not "
+            "store diagnoses, symptoms, medicines, allergies or lab results."
+        ),
+    )
+    st.caption(
+        "This starter uses a fixed demo user ID and is for a single-user "
+        "local demonstration, not a multi-user deployment."
+    )
+
+    if memory_enabled:
+        saved_memories = get_memories(DEMO_USER_ID)
+        if saved_memories:
+            st.markdown("**Saved preferences**")
+            for item in saved_memories:
+                st.caption(f"• {item['memory_key']}: {item['memory_value']}")
+        else:
+            st.caption("No preferences saved yet.")
+
+    if st.button("Delete all saved memories", use_container_width=True):
+        deleted_count = delete_user_memories(DEMO_USER_ID)
+        st.success(f"Deleted {deleted_count} saved memory item(s).")
+
+    st.divider()
+    st.caption(
+        "HealthMate provides educational information, not diagnosis or treatment. "
+        "Do not upload documents containing another person's private information."
+    )
+
+
+# ==========================================
 # QUICK QUESTIONS
 # ==========================================
 
@@ -392,6 +500,29 @@ if prompt or quick_prompt:
 
 
     # --------------------------------------
+    # RETRIEVE MEDICAL PDF CONTEXT + MEMORY
+    # --------------------------------------
+
+    retrieved_docs = []
+    medical_context = ""
+    source_references = []
+
+    try:
+        retrieved_docs = retrieve_documents(user_prompt, k=4)
+        medical_context = build_medical_context(retrieved_docs)
+        source_references = get_source_references(retrieved_docs)
+    except Exception:
+        st.warning(
+            "Medical document search is currently unavailable. "
+            "HealthMate will continue without PDF context."
+        )
+
+    memory_context = ""
+    if memory_enabled:
+        memory_context = format_memories_for_prompt(get_memories(DEMO_USER_ID))
+
+
+    # --------------------------------------
     # DISPLAY USER MESSAGE
     # --------------------------------------
 
@@ -435,7 +566,9 @@ if prompt or quick_prompt:
         def response_stream():
 
             for chunk in stream_health_assistant(
-                st.session_state.messages
+                st.session_state.messages,
+                medical_context=medical_context,
+                memory_context=memory_context,
             ):
 
                 if first_chunk[0]:
@@ -451,6 +584,13 @@ if prompt or quick_prompt:
             response_stream()
         )
 
+        if source_references:
+            with st.expander("📚 Sources retrieved from your medical PDFs"):
+                for source in source_references:
+                    st.markdown(
+                        f"- **{source['source']}** — page {source['page']}"
+                    )
+
 
     # ======================================
     # SAVE ASSISTANT RESPONSE
@@ -460,3 +600,25 @@ if prompt or quick_prompt:
         "role": "assistant",
         "content": response
     })
+
+
+    # --------------------------------------
+    # EXTRACT LONG-TERM MEMORY WITH CONSENT
+    # --------------------------------------
+
+    if memory_enabled:
+        try:
+            saved_items = extract_and_save_memories(
+                user_id=DEMO_USER_ID,
+                user_message=user_prompt,
+                llm=llm,
+            )
+            if saved_items:
+                st.toast(
+                    f"Saved {len(saved_items)} preference(s) to HealthMate memory.",
+                    icon="🧠",
+                )
+        except Exception:
+            st.warning(
+                "The answer was generated, but preference memory could not be updated."
+            )
