@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
@@ -7,7 +8,9 @@ from langchain_core.messages import SystemMessage
 from langgraph.graph import StateGraph, MessagesState, START, END
 
 
-# Load .env when running locally; Streamlit Cloud Secrets are the fallback.
+# Load .env next to this module (and fall back to CWD) when running locally;
+# Streamlit Cloud Secrets are the fallback.
+load_dotenv(Path(__file__).resolve().parent / ".env")
 load_dotenv()
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 
