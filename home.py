@@ -39,8 +39,11 @@ with col1:
     - Persistent preference memory
     """)
 
-    if st.button("Open Health Assistant"):
-        st.switch_page("app.py")
+    if st.button(
+        "Open Health Assistant",
+        key="home_open_assistant"
+    ):
+        st.switch_page("health_assistant.py")
 
 
 with col2:
@@ -59,7 +62,10 @@ with col2:
     - JSON and CSV export
     """)
 
-    if st.button("Open MediSync AI"):
+    if st.button(
+        "Open MediSync AI",
+        key="home_open_medisync"
+    ):
         st.switch_page("medisync.py")
 
 
