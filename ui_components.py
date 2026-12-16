@@ -117,8 +117,8 @@ def render_navbar(active_page: str) -> None:
     ]
 
     with st.container(key="hm_navbar"):
-        col_brand, col_nav1, col_nav2, col_nav3, col_spacer, col_toggle = st.columns(
-            [2.4, 1.15, 1.55, 1.35, 1.4, 0.75],
+        col_brand, col_nav1, col_nav2, col_nav3, col_toggle = st.columns(
+            [2.0, 1.05, 1.85, 1.5, 0.65],
             vertical_alignment="center",
         )
 
@@ -143,9 +143,6 @@ def render_navbar(active_page: str) -> None:
                 ):
                     if active_page != page_key:
                         st.switch_page(target_file)
-
-        with col_spacer:
-            st.empty()
 
         with col_toggle:
             icon = "☀️" if dark_mode else "🌙"

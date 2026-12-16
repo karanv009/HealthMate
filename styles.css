@@ -189,6 +189,12 @@ button[data-testid="stSidebarCollapseButton"]:hover {
 }
 
 /* Nav buttons inside the navbar */
+.st-key-hm_navbar div.stButton > button {
+    white-space: nowrap !important;
+    padding: 0.45rem 0.75rem !important;
+    font-size: 0.88rem !important;
+}
+
 .st-key-hm_navbar div.stButton > button[kind="primary"],
 .st-key-hm_navbar div.stButton > button[data-testid="stBaseButton-primary"] {
     background: var(--accent-primary) !important;
