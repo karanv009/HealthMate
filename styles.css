@@ -1,0 +1,842 @@
+/* ==========================================================================
+   HealthMate AI — Neumorphic Design System (Premium Teal & Midnight Navy)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Poppins:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+/* --------------------------------------------------------------------------
+   1. Base Typography & Root Layout
+   -------------------------------------------------------------------------- */
+html, body, .stApp {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    background-color: var(--bg-main) !important;
+    color: var(--text-primary) !important;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1, .hm-hero-title {
+    font-family: 'Montserrat', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.03em;
+}
+
+h2, h3, h4, .hm-heading, .hm-feature-title {
+    font-family: 'Plus Jakarta Sans', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.02em;
+}
+
+code, pre, .hm-kpi-value, .hm-step-num {
+    font-family: 'Space Mono', monospace !important;
+}
+
+p, span, label, li, div {
+    color: inherit;
+}
+
+.stCaption, [data-testid="stCaptionContainer"] {
+    color: var(--text-secondary) !important;
+}
+
+/* Keep sidebar expand/collapse controls prominent and visible while hiding footer/menu */
+[data-testid="stHeader"] {
+    background: transparent !important;
+    border-bottom: none !important;
+}
+
+#MainMenu, footer {
+    visibility: hidden !important;
+}
+
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapseButton"] {
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: var(--accent-primary) !important;
+}
+
+[data-testid="stExpandSidebarButton"] button,
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapseButton"] button,
+button[data-testid="stExpandSidebarButton"],
+button[data-testid="stSidebarCollapseButton"] {
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: var(--bg-card) !important;
+    color: var(--accent-primary) !important;
+    border: 1.5px solid var(--accent-primary) !important;
+    border-radius: 12px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    box-shadow:
+        4px 4px 10px var(--shadow-dark),
+        -4px -4px 10px var(--shadow-light) !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+[data-testid="stExpandSidebarButton"] button:hover,
+[data-testid="stSidebarCollapsedControl"] button:hover,
+[data-testid="stSidebarCollapseButton"] button:hover,
+button[data-testid="stExpandSidebarButton"]:hover,
+button[data-testid="stSidebarCollapseButton"]:hover {
+    transform: translateY(-1px) !important;
+    background: var(--accent-primary) !important;
+    color: var(--text-on-accent) !important;
+}
+
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="stSidebarCollapseButton"] svg {
+    fill: currentColor !important;
+    stroke: currentColor !important;
+    width: 20px !important;
+    height: 20px !important;
+}
+
+/* Main container spacing */
+.main .block-container,
+[data-testid="stMainBlockContainer"] {
+    max-width: 1200px !important;
+    padding-top: 1.25rem !important;
+    padding-bottom: 3rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Neumorphic Surface Utilities
+   -------------------------------------------------------------------------- */
+.hm-card {
+    background: var(--bg-card);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow:
+        8px 8px 18px var(--shadow-dark),
+        -8px -8px 18px var(--shadow-light);
+    border: 1px solid var(--border-subtle);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.25s ease;
+}
+
+.hm-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        10px 12px 24px var(--shadow-dark),
+        -8px -8px 20px var(--shadow-light);
+}
+
+.hm-card-sm {
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    box-shadow:
+        5px 5px 12px var(--shadow-dark),
+        -5px -5px 12px var(--shadow-light);
+    border: 1px solid var(--border-subtle);
+}
+
+.hm-recessed {
+    background: var(--bg-recessed);
+    border-radius: 14px;
+    box-shadow:
+        inset 4px 4px 10px var(--shadow-dark),
+        inset -4px -4px 10px var(--shadow-light);
+    border: 1px solid var(--border-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   3. Top Global Navigation Bar (via st.container(key="hm_navbar"))
+   -------------------------------------------------------------------------- */
+.st-key-hm_navbar {
+    background: var(--bg-card);
+    border-radius: 18px;
+    padding: 0.65rem 1.1rem;
+    margin-bottom: 1.5rem;
+    box-shadow:
+        6px 6px 16px var(--shadow-dark),
+        -6px -6px 16px var(--shadow-light);
+    border: 1px solid var(--border-subtle);
+}
+
+.hm-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.25rem 0;
+}
+
+.hm-brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--bg-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+        3px 3px 8px var(--shadow-dark),
+        -3px -3px 8px var(--shadow-light);
+    flex-shrink: 0;
+}
+
+.hm-brand-name {
+    font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.18rem;
+    color: var(--text-primary);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+
+/* Nav buttons inside the navbar */
+.st-key-hm_navbar div.stButton > button[kind="primary"],
+.st-key-hm_navbar div.stButton > button[data-testid="stBaseButton-primary"] {
+    background: var(--accent-primary) !important;
+    color: var(--text-on-accent) !important;
+    border: 1px solid transparent !important;
+    box-shadow:
+        4px 4px 10px var(--shadow-dark),
+        -2px -2px 8px var(--shadow-light) !important;
+    font-weight: 600 !important;
+    min-height: 40px !important;
+}
+
+.st-key-hm_navbar div.stButton > button[kind="secondary"],
+.st-key-hm_navbar div.stButton > button[data-testid="stBaseButton-secondary"] {
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    font-weight: 500 !important;
+    min-height: 40px !important;
+}
+
+.st-key-hm_navbar div.stButton > button[kind="secondary"]:hover,
+.st-key-hm_navbar div.stButton > button[data-testid="stBaseButton-secondary"]:hover {
+    background: var(--bg-recessed) !important;
+    color: var(--text-primary) !important;
+    box-shadow:
+        inset 2px 2px 5px var(--shadow-dark),
+        inset -2px -2px 5px var(--shadow-light) !important;
+    transform: none !important;
+}
+
+/* Theme toggle button */
+[class*="st-key-hm_theme_toggle_wrap_"] div.stButton > button {
+    border-radius: 13px !important;
+    min-height: 40px !important;
+    padding: 0.35rem 0.65rem !important;
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    box-shadow:
+        4px 4px 9px var(--shadow-dark),
+        -4px -4px 9px var(--shadow-light) !important;
+    border: 1px solid var(--border-subtle) !important;
+    font-size: 1.05rem !important;
+}
+
+[class*="st-key-hm_theme_toggle_wrap_"] div.stButton > button:hover {
+    color: var(--accent-primary) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Native Streamlit Buttons & Focus Accessibility
+   -------------------------------------------------------------------------- */
+div.stButton > button,
+div.stDownloadButton > button {
+    border-radius: 14px !important;
+    font-family: 'Poppins', 'Inter', sans-serif !important;
+    font-weight: 600 !important;
+    font-size: 0.93rem !important;
+    padding: 0.6rem 1.2rem !important;
+    min-height: 44px;
+    border: 1px solid var(--border-subtle) !important;
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    box-shadow:
+        5px 5px 12px var(--shadow-dark),
+        -5px -5px 12px var(--shadow-light) !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease !important;
+}
+
+div.stButton > button:hover:not(:disabled),
+div.stDownloadButton > button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+        7px 8px 16px var(--shadow-dark),
+        -6px -6px 14px var(--shadow-light) !important;
+    color: var(--accent-primary) !important;
+    border-color: var(--accent-secondary) !important;
+}
+
+div.stButton > button:active:not(:disabled),
+div.stDownloadButton > button:active:not(:disabled) {
+    transform: translateY(0px);
+    box-shadow:
+        inset 3px 3px 7px var(--shadow-dark),
+        inset -3px -3px 7px var(--shadow-light) !important;
+}
+
+/* Primary CTA Buttons */
+div.stButton > button[kind="primary"],
+div.stButton > button[data-testid="stBaseButton-primary"] {
+    background: var(--accent-primary) !important;
+    color: var(--text-on-accent) !important;
+    border: 1px solid transparent !important;
+    box-shadow:
+        5px 6px 14px var(--shadow-dark),
+        -4px -4px 10px var(--shadow-light) !important;
+}
+
+div.stButton > button[kind="primary"]:hover:not(:disabled),
+div.stButton > button[data-testid="stBaseButton-primary"]:hover:not(:disabled) {
+    background: var(--accent-primary-hover) !important;
+    color: var(--text-on-accent) !important;
+    border-color: transparent !important;
+}
+
+div.stButton > button:disabled,
+div.stDownloadButton > button:disabled {
+    opacity: 0.52 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+}
+
+/* Visible Keyboard Focus Indicators */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2.5px solid var(--accent-primary) !important;
+    outline-offset: 2px !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Sidebar Styling
+   -------------------------------------------------------------------------- */
+[data-testid="stSidebar"] {
+    background-color: var(--bg-card) !important;
+    border-right: 1px solid var(--border-subtle) !important;
+    box-shadow: 6px 0 18px var(--shadow-dark) !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    padding-top: 1.2rem !important;
+}
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: var(--text-primary) !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+}
+
+[data-testid="stSidebar"] hr {
+    border-color: var(--border-subtle) !important;
+    margin: 1rem 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Inputs, Textareas, File Uploader & Checkboxes (Recessed Neumorphic)
+   -------------------------------------------------------------------------- */
+[data-testid="stTextArea"] textarea,
+[data-testid="stTextInput"] input {
+    background-color: var(--bg-recessed) !important;
+    color: var(--text-primary) !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow:
+        inset 4px 4px 9px var(--shadow-dark),
+        inset -4px -4px 9px var(--shadow-light) !important;
+    padding: 0.85rem 1rem !important;
+    font-size: 0.93rem !important;
+}
+
+[data-testid="stTextArea"] textarea::placeholder,
+[data-testid="stTextInput"] input::placeholder {
+    color: var(--text-secondary) !important;
+    opacity: 0.8 !important;
+}
+
+[data-testid="stTextArea"] label,
+[data-testid="stTextInput"] label,
+[data-testid="stFileUploader"] label,
+[data-testid="stCheckbox"] label {
+    color: var(--text-primary) !important;
+    font-weight: 500 !important;
+}
+
+/* File Uploader Dropzone */
+[data-testid="stFileUploaderDropzone"] {
+    background-color: var(--bg-recessed) !important;
+    border: 2px dashed var(--accent-secondary) !important;
+    border-radius: 16px !important;
+    padding: 1.35rem 1rem !important;
+    box-shadow:
+        inset 4px 4px 10px var(--shadow-dark),
+        inset -4px -4px 10px var(--shadow-light) !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+[data-testid="stFileUploaderDropzone"]:hover {
+    border-color: var(--accent-primary) !important;
+}
+
+[data-testid="stFileUploaderDropzone"] small,
+[data-testid="stFileUploaderDropzone"] span,
+[data-testid="stFileUploaderDropzoneInstructions"] {
+    color: var(--text-secondary) !important;
+}
+
+[data-testid="stFileUploaderDropzone"] button {
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow:
+        3px 3px 8px var(--shadow-dark),
+        -3px -3px 8px var(--shadow-light) !important;
+}
+
+[data-testid="stFileUploaderFile"] {
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border-radius: 12px !important;
+    padding: 0.5rem 0.75rem !important;
+    box-shadow:
+        3px 3px 8px var(--shadow-dark),
+        -3px -3px 8px var(--shadow-light) !important;
+}
+
+/* Checkbox */
+[data-testid="stCheckbox"] span[data-baseweb="checkbox"] > div:first-child {
+    border-color: var(--accent-secondary) !important;
+    background-color: var(--bg-recessed) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Chat Workspace & Chat Input
+   -------------------------------------------------------------------------- */
+[data-testid="stChatMessage"] {
+    background: transparent !important;
+    padding: 0.45rem 0 !important;
+}
+
+[data-testid="stChatMessageContent"] {
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border-radius: 18px !important;
+    padding: 1rem 1.25rem !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow:
+        6px 6px 14px var(--shadow-dark),
+        -6px -6px 14px var(--shadow-light) !important;
+    line-height: 1.65 !important;
+}
+
+/* Distinct styling for User vs Assistant chat messages */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {
+    background: var(--user-bubble-bg) !important;
+    border-color: var(--user-bubble-border) !important;
+}
+
+[data-testid="stBottom"],
+[data-testid="stBottom"] > div {
+    background: var(--bg-main) !important;
+    border-top: 1px solid var(--border-subtle) !important;
+}
+
+[data-testid="stChatInput"] {
+    background: var(--bg-card) !important;
+    border-radius: 18px !important;
+    padding: 0.25rem 0.4rem !important;
+    box-shadow:
+        6px 6px 14px var(--shadow-dark),
+        -6px -6px 14px var(--shadow-light) !important;
+    border: 1px solid var(--border-subtle) !important;
+}
+
+[data-testid="stChatInput"] textarea {
+    background: var(--bg-recessed) !important;
+    color: var(--text-primary) !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow:
+        inset 3px 3px 7px var(--shadow-dark),
+        inset -3px -3px 7px var(--shadow-light) !important;
+}
+
+[data-testid="stChatInput"] textarea::placeholder {
+    color: var(--text-secondary) !important;
+}
+
+[data-testid="stChatInputSubmitButton"] {
+    background: var(--accent-primary) !important;
+    color: var(--text-on-accent) !important;
+    border-radius: 12px !important;
+}
+
+/* Suggested question cards */
+[class*="st-key-hm_quick_card_"] div.stButton > button {
+    min-height: 78px !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    padding: 0.9rem 1.1rem !important;
+    border-radius: 16px !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. Expanders, Alerts, Progress Bars & Data Tables
+   -------------------------------------------------------------------------- */
+[data-testid="stExpander"] {
+    background: var(--bg-card) !important;
+    border-radius: 16px !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow:
+        5px 5px 12px var(--shadow-dark),
+        -5px -5px 12px var(--shadow-light) !important;
+    overflow: hidden;
+}
+
+[data-testid="stExpander"] summary {
+    color: var(--text-primary) !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stAlert"] {
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow:
+        4px 4px 10px var(--shadow-dark),
+        -4px -4px 10px var(--shadow-light) !important;
+}
+
+[data-testid="stProgress"] > div > div > div > div {
+    background-color: var(--accent-primary) !important;
+    border-radius: 999px !important;
+}
+
+[data-testid="stProgress"] > div > div {
+    background-color: var(--bg-recessed) !important;
+    border-radius: 999px !important;
+    box-shadow:
+        inset 2px 2px 5px var(--shadow-dark),
+        inset -2px -2px 5px var(--shadow-light) !important;
+}
+
+/* Data Editor / DataFrame Container */
+[data-testid="stDataFrame"],
+[data-testid="stDataEditor"] {
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow:
+        6px 6px 14px var(--shadow-dark),
+        -6px -6px 14px var(--shadow-light) !important;
+}
+
+/* Dropdown popovers & menus in both themes */
+[data-baseweb="popover"],
+[data-baseweb="menu"] {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px !important;
+}
+
+[data-baseweb="menu"] li:hover {
+    background-color: var(--bg-recessed) !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. Home Hero, Feature Cards & Workflow Stepper
+   -------------------------------------------------------------------------- */
+.hm-hero-title {
+    font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(2.1rem, 4vw, 3.15rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text-primary);
+    margin: 0 0 0.9rem 0;
+    letter-spacing: -0.03em;
+}
+
+.hm-hero-subtitle {
+    font-size: 1.08rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 500px;
+    margin: 0 0 1.25rem 0;
+}
+
+.hm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--bg-recessed);
+    color: var(--accent-primary);
+    border: 1px solid var(--border-subtle);
+    box-shadow:
+        inset 2px 2px 5px var(--shadow-dark),
+        inset -2px -2px 5px var(--shadow-light);
+}
+
+.hm-feature-header {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+}
+
+.hm-icon-well {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--bg-recessed);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-primary);
+    box-shadow:
+        inset 3px 3px 7px var(--shadow-dark),
+        inset -3px -3px 7px var(--shadow-light);
+    flex-shrink: 0;
+}
+
+.hm-feature-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.hm-feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 0 0;
+}
+
+.hm-feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--text-secondary);
+    font-size: 0.93rem;
+    padding: 0.28rem 0;
+}
+
+/* 4-Stage Workflow Stepper */
+.hm-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 0.85rem 1.25rem;
+    margin: 1rem 0 1.35rem 0;
+    box-shadow:
+        6px 6px 14px var(--shadow-dark),
+        -6px -6px 14px var(--shadow-light);
+    border: 1px solid var(--border-subtle);
+    overflow-x: auto;
+}
+
+.hm-step {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    white-space: nowrap;
+}
+
+.hm-step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: var(--bg-recessed);
+    color: var(--text-secondary);
+    box-shadow:
+        inset 2px 2px 5px var(--shadow-dark),
+        inset -2px -2px 5px var(--shadow-light);
+}
+
+.hm-step.active .hm-step-num {
+    background: var(--accent-primary);
+    color: var(--text-on-accent);
+    box-shadow: 3px 3px 8px var(--shadow-dark);
+}
+
+.hm-step.done .hm-step-num {
+    background: var(--status-approved-bg);
+    color: var(--status-approved-fg);
+    border: 1px solid var(--status-approved-border);
+    box-shadow: none;
+}
+
+.hm-step-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.hm-step.active .hm-step-label,
+.hm-step.done .hm-step-label {
+    color: var(--text-primary);
+}
+
+.hm-step-line {
+    flex: 1;
+    min-width: 20px;
+    height: 2px;
+    background: var(--border-subtle);
+    border-radius: 2px;
+}
+
+/* Status Pills & KPI Metric Cards */
+.hm-kpi-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 1rem 1.15rem;
+    box-shadow:
+        5px 5px 12px var(--shadow-dark),
+        -5px -5px 12px var(--shadow-light);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.hm-kpi-value {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text-primary);
+}
+
+.hm-kpi-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-top: 0.15rem;
+}
+
+.hm-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.hm-status-approved {
+    background: var(--status-approved-bg);
+    color: var(--status-approved-fg);
+    border: 1px solid var(--status-approved-border);
+}
+
+.hm-status-rejected {
+    background: var(--status-rejected-bg);
+    color: var(--status-rejected-fg);
+    border: 1px solid var(--status-rejected-border);
+}
+
+.hm-status-pending {
+    background: var(--status-pending-bg);
+    color: var(--status-pending-fg);
+    border: 1px solid var(--status-pending-border);
+}
+
+/* Document Preview Box */
+.hm-doc-preview {
+    background: var(--bg-recessed);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    max-height: 360px;
+    overflow-y: auto;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow:
+        inset 4px 4px 10px var(--shadow-dark),
+        inset -4px -4px 10px var(--shadow-light);
+    border: 1px solid var(--border-subtle);
+}
+
+/* Subtle Thinking Pulse Animation */
+@keyframes hmPulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.98); }
+    50% { opacity: 1; transform: scale(1.02); }
+}
+
+.hm-thinking {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 12px;
+    background: var(--bg-recessed);
+    color: var(--accent-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    animation: hmPulse 1.5s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   10. Responsive Breakpoints (Tablet & Mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+        padding-left: 1.15rem !important;
+        padding-right: 1.15rem !important;
+    }
+
+    .hm-stepper {
+        padding: 0.7rem 0.9rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+        padding-top: 0.8rem !important;
+    }
+
+    .hm-card {
+        padding: 1.1rem;
+        border-radius: 15px;
+    }
+
+    .hm-hero-title {
+        font-size: 1.95rem;
+    }
+
+    .hm-kpi-card {
+        padding: 0.85rem;
+    }
+}

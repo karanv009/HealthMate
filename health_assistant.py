@@ -1,4 +1,7 @@
+"""Redesigned AI Health Assistant conversational workspace."""
+
 import streamlit as st
+import streamlit.components.v1 as components
 from chatbot import stream_health_assistant, llm
 from rag import (
     index_pdf,
@@ -14,275 +17,60 @@ from memory import (
     extract_and_save_memories,
     delete_user_memories,
 )
-
+from theme import apply_theme
+from ui_components import ICONS, render_navbar
 
 # Fixed ID is ONLY for a single-user local assignment demo.
 # Use an authenticated user ID before supporting multiple users.
 DEMO_USER_ID = "healthmate-demo-user"
 
-
-# ==========================================
-# PAGE CONFIG
-# ==========================================
-
-st.set_page_config(
-    page_title="HealthMate",
-    page_icon="🩺",
-    layout="centered"
-)
-
-
-# ==========================================
-# AVATARS
-# ==========================================
-
 USER_AVATAR = "assets/user.png"
 BOT_AVATAR = "assets/chatbot.png"
 
+apply_theme()
+render_navbar(active_page="assistant")
 
-# ==========================================
-# CUSTOM CSS
-# ==========================================
-
-st.markdown(
-    """
-    <style>
-
-    /* =====================================
-       MAIN APP
-       ===================================== */
-
-    .block-container {
-        max-width: 850px;
-        padding-left: 1rem;
-        padding-right: 1rem;
-        padding-top: 2rem;
-    }
-
-
-    /* =====================================
-       HEADER
-       ===================================== */
-
-    h1 {
-        font-size: 3rem !important;
-        font-weight: 700 !important;
-        margin-bottom: 0.2rem !important;
-    }
-
-
-    /* =====================================
-       QUICK QUESTION SECTION
-       ===================================== */
-
-    .quick-title {
-        font-size: 1.15rem;
-        font-weight: 600;
-        margin-top: 2rem;
-        margin-bottom: 1rem;
-    }
-
-
-    /* =====================================
-       QUICK QUESTION BUTTONS
-       ===================================== */
-
-    div.stButton > button {
-        width: 100%;
-        min-height: 75px;
-        border-radius: 14px;
-        text-align: left;
-        padding: 12px 16px;
-        transition:
-            transform 0.2s ease,
-            box-shadow 0.2s ease,
-            border-color 0.2s ease,
-            background 0.2s ease;
-    }
-
-    div.stButton > button:hover {
-        transform: translateY(-2px);
-    }
-
-
-    /* =====================================
-       CHAT MESSAGE SPACING
-       ===================================== */
-
-    [data-testid="stChatMessage"] {
-        padding-top: 0.6rem;
-        padding-bottom: 0.6rem;
-    }
-
-
-    /* =====================================
-       CHAT MESSAGE CONTENT
-       ===================================== */
-
-    [data-testid="stChatMessageContent"] {
-        border-radius: 16px;
-        padding: 0.85rem 1rem;
-        line-height: 1.65;
-        max-width: 100%;
-    }
-
-
-    /* =====================================
-       DARK THEME
-       ===================================== */
-
-    [data-theme="dark"] div.stButton > button {
-        background: #11151f;
-        color: #f8fafc;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    [data-theme="dark"] div.stButton > button:hover {
-        background: #181e2a;
-        border-color: rgba(139, 92, 246, 0.6);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-    }
-
-    [data-theme="dark"] [data-testid="stChatMessageContent"] {
-        background: #11151f;
-        border: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    [data-theme="dark"] [data-testid="stChatInput"] textarea {
-        background: #111827 !important;
-        color: #f8fafc !important;
-        border: 1px solid rgba(139, 92, 246, 0.45) !important;
-    }
-
-    [data-theme="dark"] [data-testid="stChatInput"] textarea:focus {
-        border-color: #8b5cf6 !important;
-        box-shadow:
-            0 0 0 2px rgba(139, 92, 246, 0.12),
-            0 0 20px rgba(139, 92, 246, 0.08) !important;
-    }
-
-    [data-theme="dark"] [data-testid="stChatInput"] textarea::placeholder {
-        color: #94a3b8 !important;
-    }
-
-
-    /* =====================================
-       LIGHT THEME
-       ===================================== */
-
-    [data-theme="light"] div.stButton > button {
-        background: #ffffff;
-        color: #1f2937;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-
-    [data-theme="light"] div.stButton > button:hover {
-        background: #f8f7ff;
-        color: #111827;
-        border-color: #8b5cf6;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] [data-testid="stChatMessageContent"] {
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-    }
-
-    [data-theme="light"] [data-testid="stChatInput"] textarea {
-        background: #ffffff !important;
-        color: #1f2937 !important;
-        border: 1px solid #d1d5db !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-
-    [data-theme="light"] [data-testid="stChatInput"] textarea:focus {
-        border-color: #8b5cf6 !important;
-        box-shadow:
-            0 0 0 2px rgba(139, 92, 246, 0.10),
-            0 4px 20px rgba(0, 0, 0, 0.06) !important;
-    }
-
-    [data-theme="light"] [data-testid="stChatInput"] textarea::placeholder {
-        color: #6b7280 !important;
-    }
-
-
-    /* =====================================
-       CHAT INPUT
-       ===================================== */
-
-    [data-testid="stChatInput"] {
-        border-radius: 18px !important;
-    }
-
-    [data-testid="stChatInput"] button {
-        border-radius: 12px !important;
-    }
-
-
-    /* =====================================
-       MOBILE RESPONSIVENESS
-       ===================================== */
-
-    @media (max-width: 600px) {
-
-        .block-container {
-            padding-left: 0.7rem;
-            padding-right: 0.7rem;
-            padding-top: 1.2rem;
-        }
-
-        h1 {
-            font-size: 2.2rem !important;
-        }
-
-        [data-testid="stChatMessageContent"] {
-            padding: 0.7rem 0.85rem;
-            font-size: 14px;
-        }
-
-        div.stButton > button {
-            min-height: 65px;
-            font-size: 14px;
-        }
-    }
-
-    </style>
-    """,
-    unsafe_allow_html=True
-)
-
-
-# ==========================================
-# HEADER
-# ==========================================
-
-st.title("🩺 HealthMate")
-
-st.caption(
-    "AI Health & Wellness Assistant"
-)
-
+# Auto-expand sidebar on first visit to Health Assistant if it is collapsed
+if not st.session_state.get("_assistant_sidebar_opened"):
+    st.session_state["_assistant_sidebar_opened"] = True
+    components.html(
+        """
+        <script>
+        (function() {
+            const doc = window.parent.document;
+            const btn = doc.querySelector('[data-testid="stExpandSidebarButton"] button, button[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] button');
+            if (btn) { btn.click(); }
+        })();
+        </script>
+        """,
+        height=0,
+    )
 
 # ==========================================
 # SESSION STATE
 # ==========================================
-
 if "messages" not in st.session_state:
-
     st.session_state.messages = []
-
-
-# ==========================================
-# ASSIGNMENT 2: PDF RAG + PERSISTENT MEMORY
-# ==========================================
+if "message_sources" not in st.session_state:
+    st.session_state.message_sources = {}
 
 init_memory_db()
 
+# ==========================================
+# LEFT SIDEBAR
+# ==========================================
 with st.sidebar:
+    if st.button(
+        "＋  New Chat",
+        key="assistant_new_chat",
+        type="primary",
+        use_container_width=True,
+    ):
+        st.session_state.messages = []
+        st.session_state.message_sources = {}
+        st.rerun()
 
+    st.divider()
     st.header("📚 Medical Knowledge Base")
     st.caption("Upload a text-based medical PDF to make it searchable.")
 
@@ -315,13 +103,19 @@ with st.sidebar:
         except Exception as error:
             st.error(f"Could not process this PDF: {error}")
 
-    st.divider()
     st.subheader("Indexed PDFs")
     try:
         indexed_documents = list_indexed_documents()
         if indexed_documents:
             for item in indexed_documents:
-                st.caption(f"📄 {item['filename']}")
+                st.markdown(
+                    f'<div class="hm-card-sm" style="margin-bottom:0.45rem; padding:0.65rem 0.85rem;">'
+                    f'<div style="display:flex; align-items:center; gap:0.55rem; font-size:0.86rem; font-weight:600;">'
+                    f'<span style="color:var(--accent-primary); display:flex;">{ICONS["document"]}</span>'
+                    f'<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{item["filename"]}</span>'
+                    f'</div></div>',
+                    unsafe_allow_html=True,
+                )
         else:
             st.caption("No PDFs indexed yet.")
     except Exception:
@@ -353,7 +147,11 @@ with st.sidebar:
         else:
             st.caption("No preferences saved yet.")
 
-    if st.button("Delete all saved memories", use_container_width=True):
+    if st.button(
+        "Delete all saved memories",
+        key="assistant_delete_memories",
+        use_container_width=True,
+    ):
         deleted_count = delete_user_memories(DEMO_USER_ID)
         st.success(f"Deleted {deleted_count} saved memory item(s).")
 
@@ -363,145 +161,112 @@ with st.sidebar:
         "Do not upload documents containing another person's private information."
     )
 
+# ==========================================
+# MAIN WORKSPACE HEADER
+# ==========================================
+st.markdown(
+    f'<div class="hm-card-sm" style="margin-bottom: 1.25rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">'
+    f'<div style="display:flex; align-items:center; gap:0.85rem;">'
+    f'<div class="hm-icon-well" style="width:44px; height:44px;">{ICONS["stethoscope"]}</div>'
+    f"<div>"
+    f'<div style="font-family:\'Plus Jakarta Sans\',sans-serif; font-weight:700; font-size:1.25rem; color:var(--text-primary);">AI Health Assistant</div>'
+    f'<div style="font-size:0.88rem; color:var(--text-secondary);">Educational health Q&amp;A powered by Gemini and your indexed PDFs</div>'
+    f"</div></div>"
+    f'<span class="hm-badge">Educational Prototype</span>'
+    f"</div>",
+    unsafe_allow_html=True,
+)
 
 # ==========================================
-# QUICK QUESTIONS
+# SUGGESTED QUESTIONS (EMPTY STATE)
 # ==========================================
+quick_prompt = None
 
 if len(st.session_state.messages) == 0:
-
     st.markdown(
-        '<div class="quick-title">💡 What can I help you with?</div>',
-        unsafe_allow_html=True
+        '<div style="font-weight:600; font-size:1.05rem; margin: 0.4rem 0 0.8rem 0; color:var(--text-primary);">'
+        "What can I help you explore today?"
+        "</div>",
+        unsafe_allow_html=True,
     )
 
-    col1, col2 = st.columns(2)
+    col1, col2 = st.columns(2, gap="medium")
 
     with col1:
+        with st.container(key="hm_quick_card_sleep"):
+            sleep_clicked = st.button(
+                "😴  Sleep Habits\n\nGet practical tips for better sleep quality",
+                key="quick_sleep",
+                use_container_width=True,
+            )
 
-        sleep_clicked = st.button(
-            "😴  Sleep\n\nGet tips for better sleep",
-            key="sleep"
-        )
-
-        bmi_clicked = st.button(
-            "⚖️  BMI\n\nUnderstand your BMI",
-            key="bmi"
-        )
+        with st.container(key="hm_quick_card_bmi"):
+            bmi_clicked = st.button(
+                "⚖️  Understanding BMI\n\nLearn how BMI is calculated and interpreted",
+                key="quick_bmi",
+                use_container_width=True,
+            )
 
     with col2:
+        with st.container(key="hm_quick_card_water"):
+            water_clicked = st.button(
+                "💧  Daily Hydration\n\nLearn about healthy daily water intake",
+                key="quick_water",
+                use_container_width=True,
+            )
 
-        water_clicked = st.button(
-            "💧  Hydration\n\nLearn about water intake",
-            key="water"
-        )
-
-        exercise_clicked = st.button(
-            "🏃  Exercise\n\nGet simple fitness tips",
-            key="exercise"
-        )
-
-
-    # Determine selected question
-
-    quick_prompt = None
+        with st.container(key="hm_quick_card_exercise"):
+            exercise_clicked = st.button(
+                "🏃  Everyday Exercise\n\nExplore simple movement and fitness routines",
+                key="quick_exercise",
+                use_container_width=True,
+            )
 
     if sleep_clicked:
-
-        quick_prompt = (
-            "What are some simple tips for getting better sleep?"
-        )
-
+        quick_prompt = "What are some simple tips for getting better sleep?"
     elif bmi_clicked:
-
-        quick_prompt = (
-            "What is BMI and how is it calculated?"
-        )
-
+        quick_prompt = "What is BMI and how is it calculated?"
     elif water_clicked:
-
-        quick_prompt = (
-            "How much water should a person drink each day?"
-        )
-
+        quick_prompt = "How much water should a person drink each day?"
     elif exercise_clicked:
-
-        quick_prompt = (
-            "What are some simple exercises for staying healthy?"
-        )
-
-else:
-
-    quick_prompt = None
-
+        quick_prompt = "What are some simple exercises for staying healthy?"
 
 # ==========================================
 # DISPLAY CHAT HISTORY
 # ==========================================
-
-for message in st.session_state.messages:
-
+for idx, message in enumerate(st.session_state.messages):
     if message["role"] == "user":
-
-        with st.chat_message(
-            "user",
-            avatar=USER_AVATAR
-        ):
-
-            st.markdown(
-                message["content"]
-            )
-
+        with st.chat_message("user", avatar=USER_AVATAR):
+            st.markdown(message["content"])
     else:
-
-        with st.chat_message(
-            "assistant",
-            avatar=BOT_AVATAR
-        ):
-
-            st.markdown(
-                message["content"]
-            )
-
+        with st.chat_message("assistant", avatar=BOT_AVATAR):
+            st.markdown(message["content"])
+            saved_sources = st.session_state.message_sources.get(idx)
+            if saved_sources:
+                with st.expander("📚 Sources retrieved from your medical PDFs"):
+                    for source in saved_sources:
+                        st.markdown(
+                            f"- **{source['source']}** — page {source['page']}"
+                        )
 
 # ==========================================
 # USER INPUT
 # ==========================================
-
 prompt = st.chat_input(
-    "Ask HealthMate anything about your health..."
+    "Ask HealthMate anything about your health or uploaded PDFs...",
+    key="assistant_chat_input",
 )
-
 
 # ==========================================
 # HANDLE INPUT
 # ==========================================
-
 if prompt or quick_prompt:
-
-    # Use normal input if available
-    if prompt:
-
-        user_prompt = prompt
-
-    else:
-
-        user_prompt = quick_prompt
-
-
-    # --------------------------------------
-    # SAVE USER MESSAGE
-    # --------------------------------------
+    user_prompt = prompt if prompt else quick_prompt
 
     st.session_state.messages.append({
         "role": "user",
-        "content": user_prompt
+        "content": user_prompt,
     })
-
-
-    # --------------------------------------
-    # RETRIEVE MEDICAL PDF CONTEXT + MEMORY
-    # --------------------------------------
 
     retrieved_docs = []
     medical_context = ""
@@ -521,68 +286,30 @@ if prompt or quick_prompt:
     if memory_enabled:
         memory_context = format_memories_for_prompt(get_memories(DEMO_USER_ID))
 
+    with st.chat_message("user", avatar=USER_AVATAR):
+        st.markdown(user_prompt)
 
-    # --------------------------------------
-    # DISPLAY USER MESSAGE
-    # --------------------------------------
-
-    with st.chat_message(
-        "user",
-        avatar=USER_AVATAR
-    ):
-
-        st.markdown(
-            user_prompt
-        )
-
-
-    # ======================================
-    # ASSISTANT RESPONSE
-    # ======================================
-
-    with st.chat_message(
-        "assistant",
-        avatar=BOT_AVATAR
-    ):
-
-        # ----------------------------------
-        # Loading indicator
-        # ----------------------------------
-
+    with st.chat_message("assistant", avatar=BOT_AVATAR):
         loading_placeholder = st.empty()
-
         loading_placeholder.markdown(
-            "🔄 **HealthMate is thinking...**"
+            '<div class="hm-thinking">● HealthMate is thinking...</div>',
+            unsafe_allow_html=True,
         )
-
-
-        # ----------------------------------
-        # Stream response
-        # ----------------------------------
 
         first_chunk = [True]
 
-
         def response_stream():
-
             for chunk in stream_health_assistant(
                 st.session_state.messages,
                 medical_context=medical_context,
                 memory_context=memory_context,
             ):
-
                 if first_chunk[0]:
-
                     loading_placeholder.empty()
-
                     first_chunk[0] = False
-
                 yield chunk
 
-
-        response = st.write_stream(
-            response_stream()
-        )
+        response = st.write_stream(response_stream())
 
         if source_references:
             with st.expander("📚 Sources retrieved from your medical PDFs"):
@@ -591,20 +318,13 @@ if prompt or quick_prompt:
                         f"- **{source['source']}** — page {source['page']}"
                     )
 
-
-    # ======================================
-    # SAVE ASSISTANT RESPONSE
-    # ======================================
-
+    assistant_idx = len(st.session_state.messages)
     st.session_state.messages.append({
         "role": "assistant",
-        "content": response
+        "content": response,
     })
-
-
-    # --------------------------------------
-    # EXTRACT LONG-TERM MEMORY WITH CONSENT
-    # --------------------------------------
+    if source_references:
+        st.session_state.message_sources[assistant_idx] = source_references
 
     if memory_enabled:
         try:
